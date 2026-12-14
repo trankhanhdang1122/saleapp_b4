@@ -67,7 +67,7 @@ def register_process():
         try:
             dao.add_user(**data, avatar=avatar)
         except Exception as ex:
-            flash(f'Dang ky that bai, do: f{str(ex)}')
+            flash(f'Dang ky that bai, do: {str(ex)}', 'danger')
         else:
             return redirect('/login')
 
@@ -98,6 +98,28 @@ def add_to_cart():
     session['cart'] = cart
 
     print(cart)
+
+    return utils.count_cart(cart)
+
+
+@app.route('/api/carts/<product_id>', methods=['put'])
+def update_cart(product_id):
+    cart = session.get('cart')
+
+    if cart and product_id in cart:
+        cart[product_id]['quantity'] = int(request.json.get('quantity', cart[product_id]['quantity']))
+        session['cart'] = cart
+
+    return utils.count_cart(cart)
+
+
+@app.route('/api/carts/<product_id>', methods=['delete'])
+def delete_cart(product_id):
+    cart = session.get('cart')
+
+    if cart and product_id in cart:
+        del cart[product_id]
+        session['cart'] = cart
 
     return utils.count_cart(cart)
 
